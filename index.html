@@ -1028,65 +1028,15 @@
             }
         ];
 
-        // Kode Google Apps Script (Mendukung Create, Update/Edit, dan Delete)
-        const GAS_TEMPLATE_CODE = `// Google Apps Script - Pendaftaran Individu POR HAB Kemenag ke-81 (2027)
-function doGet(e) {
-  const sheet = getOrCreateSheet();
-  const rows = sheet.getDataRange().getValues();
-  rows.shift(); // hapus header
-  const data = rows.map(r => {
-    try { return JSON.parse(r[10]); } catch(err) { return null; }
-  }).filter(Boolean);
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: data }))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const sheet = getOrCreateSheet();
-  const payload = JSON.parse(e.postData.contents);
-  const action = payload.action || 'create';
-  const item = payload.data;
-
-  if (action === 'create') {
-    sheet.appendRow([
-      item.id, item.createdAt, item.sportName, item.fullName,
-      "'" + item.nip, item.gender, item.role,
-      item.satkerType + ' - ' + item.satkerName, "'" + item.wa,
-      item.notes || '-', JSON.stringify(item)
-    ]);
-  } else if (action === 'update') {
-    const rows = sheet.getDataRange().getValues();
-    for (let i = 1; i < rows.length; i++) {
-      if (rows[i][0] === item.id) {
-        sheet.getRange(i + 1, 1, 1, 11).setValues([[
-          item.id, item.createdAt, item.sportName, item.fullName,
-          "'" + item.nip, item.gender, item.role,
-          item.satkerType + ' - ' + item.satkerName, "'" + item.wa,
-          item.notes || '-', JSON.stringify(item)
-        ]]);
-        break;
-      }
-    }
-  } else if (action === 'delete') {
-    const rows = sheet.getDataRange().getValues();
-    for (let i = 1; i < rows.length; i++) {
-      if (rows[i][0] === item.id) {
-        sheet.deleteRow(i + 1);
-        break;
-      }
-    }
-  }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
         // Kode Google Apps Script ringkas (versi lengkap tersedia di file Code.gs)
-        const GAS_TEMPLATE_CODE = `// Gunakan file lengkap Code.gs yang telah dibuat.
-// Pastikan Deploy sebagai Aplikasi Web -> Akses: Siapa saja (Anyone).
-// Sheet otomatis terbentuk: Peserta_HAB81 + 6 Sheet per Cabang Olahraga.`;
+        const GAS_TEMPLATE_CODE = `// Gunakan file lengkap Code.gs (Mode Cepat dengan rumus QUERY otomatis).
+// Jalankan fungsi setupInitialSheets() sekali di Apps Script,
+// lalu Deploy sebagai Aplikasi Web -> Akses: Siapa saja (Anyone).`;
 
         /* ===================================================================
          * 2. KONFIGURASI KONEKSI BACKEND & STATE MANAGEMENT
          * =================================================================== */
-        // PENTING: Tempel URL Web App Google Apps Script Anda di bawah ini agar
-        // SEMUA peserta yang membuka web langsung terhubung ke Google Spreadsheet.
+        // URL Web App Google Apps Script Anda
         const DEFAULT_GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxwnRPjWSH_Pk1iGzU8IMG_bA3SIjOtiI8PlDZXDap3NamxV9b1ysybX5rFg__kKFTv/exec';
 
         let participants = [];
@@ -1097,16 +1047,17 @@ function doPost(e) {
         /* ===================================================================
          * 3. INITIALIZATION
          * =================================================================== */
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
             loadParticipants();
             populateSportDropdowns();
             renderLandingPage();
             updateSyncBadges();
-            document.getElementById('gas-script-code').value = GAS_TEMPLATE_CODE;
+            const codeBox = document.getElementById('gas-script-code');
+            if (codeBox) codeBox.value = GAS_TEMPLATE_CODE;
 
-            // Jika URL Apps Script sudah terpasang, otomatis ambil data terbaru dari Google Sheets
+            // Sinkronisasi data terbaru dari Google Sheets di latar belakang (non-blocking)
             if (gasWebAppUrl) {
-                await syncFromGoogleSheets(true);
+                syncFromGoogleSheets(true);
             }
         });
 
@@ -1356,7 +1307,7 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
             `;
         }
 
-        async function handleFormSubmit(event) {
+        function handleFormSubmit(event) {
             event.preventDefault();
 
             const sportId = document.getElementById('input-sport-id').value;
@@ -1386,29 +1337,19 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
                 notes: document.getElementById('input-notes').value.trim()
             };
 
-            const btn = document.getElementById('btn-submit-registration');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Server...';
-
+            // SIMPAN INSTAN (~0,001 detik - Optimistic UI, tanpa menunggu respons server)
             participants.push(newParticipant);
             saveParticipantsLocal();
 
-            if (gasWebAppUrl) {
-                const syncRes = await sendToGoogleSheets('create', newParticipant);
-                if (syncRes.ok) {
-                    showToast(`Berhasil! ${newParticipant.fullName} tersimpan di Google Spreadsheet.`, 'success');
-                } else {
-                    showToast(`Tersimpan lokal. Gagal kirim ke Spreadsheet: ${syncRes.message}`, 'warning');
-                }
-            } else {
-                showToast(`Berhasil! ${newParticipant.fullName} terdaftar di cabang ${sport.name}.`, 'success');
-            }
-
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Kirim Pendaftaran Sekarang</span>';
-
+            // Langsung tampilkan tiket pendaftaran secara instan
             renderTicketView(newParticipant);
             switchView('ticket');
+            showToast(`Tersimpan instan! ${newParticipant.fullName} terdaftar di ${sport.name}.`, 'success');
+
+            // Kirim ke Google Spreadsheet di latar belakang (non-blocking)
+            if (gasWebAppUrl) {
+                syncInBackground('create', newParticipant);
+            }
         }
 
         /* ===================================================================
@@ -1564,7 +1505,7 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
             openModal('modal-edit');
         }
 
-        async function saveEditedParticipant(event) {
+        function saveEditedParticipant(event) {
             event.preventDefault();
             const id = document.getElementById('edit-id').value;
             const p = participants.find(x => x.id === id);
@@ -1584,19 +1525,15 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
             p.satkerName = document.getElementById('edit-satker-name').value.trim();
             p.notes = document.getElementById('edit-notes').value.trim();
 
+            // SIMPAN PERUBAHAN INSTAN (~0,001 detik)
             saveParticipantsLocal();
             closeModal('modal-edit');
             refreshCurrentViews();
+            showToast(`Perubahan "${p.fullName}" tersimpan instan!`, 'success');
 
+            // Sinkronisasi ke Spreadsheet di latar belakang
             if (gasWebAppUrl) {
-                const syncRes = await sendToGoogleSheets('update', p);
-                if (syncRes.ok) {
-                    showToast(`Perubahan "${p.fullName}" berhasil disinkronkan ke Spreadsheet.`, 'success');
-                } else {
-                    showToast(`Diubah lokal, namun gagal sinkron ke Spreadsheet.`, 'warning');
-                }
-            } else {
-                showToast(`Data "${p.fullName}" berhasil diperbarui.`, 'success');
+                syncInBackground('update', { ...p });
             }
         }
 
@@ -1609,26 +1546,66 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
             openModal('modal-delete');
         }
 
-        async function confirmDeleteParticipant() {
+        function confirmDeleteParticipant() {
             const id = document.getElementById('delete-target-id').value;
             const idx = participants.findIndex(x => x.id === id);
             if (idx === -1) return;
 
             const removed = participants[idx];
+
+            // HAPUS INSTAN (~0,001 detik)
             participants.splice(idx, 1);
             saveParticipantsLocal();
             closeModal('modal-delete');
             refreshCurrentViews();
+            showToast(`Peserta "${removed.fullName}" dihapus.`, 'info');
 
+            // Hapus di Spreadsheet di latar belakang
             if (gasWebAppUrl) {
-                const syncRes = await sendToGoogleSheets('delete', removed);
-                if (syncRes.ok) {
-                    showToast(`Peserta "${removed.fullName}" dihapus dari Spreadsheet.`, 'info');
-                } else {
-                    showToast(`Dihapus lokal, namun gagal sinkron ke Spreadsheet.`, 'warning');
-                }
-            } else {
-                showToast(`Peserta "${removed.fullName}" telah dihapus.`, 'info');
+                syncInBackground('delete', removed);
+            }
+        }
+
+        /* ===================================================================
+         * 9. RENDER TIKET PENDAFTARAN & REFRESH VIEW
+         * =================================================================== */
+        function renderTicketView(p) {
+            const sport = SPORTS_CONFIG.find(s => s.id === p.sportId);
+            document.getElementById('ticket-code').textContent = p.id;
+            document.getElementById('ticket-sport').textContent = p.sportName;
+            document.getElementById('ticket-name').textContent = p.fullName;
+            document.getElementById('ticket-nip').textContent = p.nip;
+            document.getElementById('ticket-meta').textContent = `${p.gender} • ${p.role}`;
+            document.getElementById('ticket-satker').textContent = `${p.satkerName} (${p.satkerType})`;
+            document.getElementById('ticket-date').textContent = `Terdaftar: ${p.createdAt}`;
+
+            if (sport) {
+                document.getElementById('ticket-coordinator-info').innerHTML = `
+                    <p><strong>${sport.coordinator}</strong> (Koordinator)</p>
+                    <p class="mt-0.5">Anggota: ${sport.members.join(' • ')}</p>
+                `;
+            }
+
+            const qrEl = document.getElementById('ticket-qrcode');
+            qrEl.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(qrEl, {
+                    text: `${p.id} | ${p.fullName} | ${p.sportName}`,
+                    width: 128,
+                    height: 128,
+                    colorDark: '#006837',
+                    colorLight: '#ffffff'
+                });
+            }
+        }
+
+        function refreshCurrentViews() {
+            renderLandingPage();
+            if (!document.getElementById('view-participants').classList.contains('hidden')) {
+                renderParticipantsView();
+            }
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+                renderAdminDashboard();
             }
         }
 
@@ -1957,6 +1934,7 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
                 const res = await fetch(gasWebAppUrl, {
                     method: 'POST',
                     redirect: 'follow',
+                    keepalive: true,
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify({ action, data: itemData })
                 });
@@ -1969,6 +1947,16 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
                 console.error('Gagal sinkron ke Google Sheets:', err);
                 return { ok: false, message: err.message };
             }
+        }
+
+        // Pengiriman latar belakang (tidak menghambat klik pengguna)
+        function syncInBackground(action, itemData) {
+            sendToGoogleSheets(action, itemData).then(res => {
+                if (!res.ok) {
+                    console.warn('Background sync gagal:', res.message);
+                    showToast('Data tersimpan lokal. Sinkron Spreadsheet gagal, cek koneksi.', 'warning');
+                }
+            });
         }
 
         async function syncFromGoogleSheets(silent = false) {
@@ -1995,41 +1983,6 @@ ${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
                 }
             } catch (err) {
                 if (!silent) showToast('Gagal mengambil data. Pastikan Web App berstatus "Siapa saja (Anyone)".', 'error');
-            }
-        }
-
-        async function sendToGoogleSheets(action, itemData) {
-            if (!gasWebAppUrl) return;
-            try {
-                await fetch(gasWebAppUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action, data: itemData })
-                });
-            } catch (err) {
-                console.error('Gagal sinkron ke Google Sheets:', err);
-                showToast('Tersimpan lokal, namun gagal sinkron ke Spreadsheet.', 'warning');
-            }
-        }
-
-        async function syncFromGoogleSheets() {
-            if (!gasWebAppUrl) {
-                showToast('Hubungkan URL Google Apps Script terlebih dahulu.', 'warning');
-                openSheetsConfigModal();
-                return;
-            }
-            showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
-            try {
-                const res = await fetch(gasWebAppUrl);
-                const json = await res.json();
-                if (json && json.status === 'ok' && Array.isArray(json.data)) {
-                    participants = json.data;
-                    saveParticipantsLocal();
-                    refreshCurrentViews();
-                    showToast(`Berhasil memuat ${participants.length} peserta dari Spreadsheet!`, 'success');
-                }
-            } catch (err) {
-                showToast('Gagal mengambil data. Pastikan Web App berstatus "Siapa saja (Anyone)".', 'error');
             }
         }
 
