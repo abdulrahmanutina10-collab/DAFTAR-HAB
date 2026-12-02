@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pekan Olahraga HAB Kemenag ke-81 (2027) - Pendaftaran Individu</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- QRCode.js for Registration Ticket -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <!-- SheetJS (XLSX) for Excel Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        kemenag: {
+                            DEFAULT: '#006837',
+                            dark: '#004d29',
+                            light: '#e6f4ea',
+                            medium: '#008749'
+                        },
+                        gold: {
+                            DEFAULT: '#FBB03B',
+                            dark: '#e0951f',
+                            light: '#fef5e7'
+                        },
+                        surface: '#F8F9FA'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F9FA;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #006837;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-modal {
+            animation: fadeInScale 0.2s ease-out forwards;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: 1px solid #e5e7eb !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-kemenag selection:text-white flex flex-col min-h-screen">
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION CONTAINER                                          -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ===================================================================== -->
+    <!-- NAVBAR (STICKY)                                                       -->
+    <!-- ===================================================================== -->
+    <nav class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Brand Logos -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('home')">
+                    <div class="w-11 h-11 rounded-xl bg-kemenag flex items-center justify-center shadow-md shrink-0">
+                        <svg class="w-7 h-7 text-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 2L14.8 8.2L21.5 9L16.5 13.5L17.9 20.2L12 16.8L6.1 20.2L7.5 13.5L2.5 9L9.2 8.2L12 2Z"/>
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-kemenag text-base sm:text-lg tracking-tight">POR HAB KE-81</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-gold/20 text-amber-800 rounded-full border border-gold/40">2027</span>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">Kementerian Agama RI</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Navigation Links -->
+                <div class="hidden lg:flex items-center gap-1">
+                    <button onclick="navigateToSection('home', 'top')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-kemenag hover:bg-kemenag-light transition">Beranda</button>
+                    <button onclick="navigateToSection('home', 'section-cabor')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-kemenag hover:bg-kemenag-light transition">Cabang & Koordinator</button>
+                    <button onclick="switchView('participants')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-kemenag hover:bg-kemenag-light transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-list-check text-kemenag"></i> Daftar Peserta
+                    </button>
+                    <button onclick="navigateToSection('home', 'section-jadwal')" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-kemenag hover:bg-kemenag-light transition">Jadwal</button>
+                    <button onclick="downloadJuknis()" class="px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-700 hover:text-kemenag hover:bg-kemenag-light transition">Unduh Juknis</button>
+                </div>
+
+                <!-- Desktop Action Buttons -->
+                <div class="hidden lg:flex items-center gap-2.5">
+                    <button onclick="startRegistration()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-kemenag hover:bg-kemenag-dark text-white transition shadow-sm">
+                        <i class="fa-solid fa-user-plus mr-1.5"></i> Daftar
+                    </button>
+                    <button id="nav-admin-btn" onclick="handleAdminNav()" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-gold"></i>
+                        <span id="nav-admin-label">Panitia</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Hamburger Button -->
+                <button onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Buka Menu">
+                    <i id="mobile-menu-icon" class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <button onclick="navigateToSection('home', 'top'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-kemenag-light hover:text-kemenag">Beranda</button>
+            <button onclick="navigateToSection('home', 'section-cabor'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-kemenag-light hover:text-kemenag">Cabang & Koordinator</button>
+            <button onclick="switchView('participants'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-kemenag-light hover:text-kemenag">Daftar Peserta per Cabor</button>
+            <button onclick="navigateToSection('home', 'section-jadwal'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-kemenag-light hover:text-kemenag">Jadwal Kegiatan</button>
+            <button onclick="downloadJuknis(); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-xl text-sm font-semibold text-slate-700 hover:bg-kemenag-light hover:text-kemenag">Unduh Juknis</button>
+            <div class="pt-2 border-t border-slate-100 flex flex-col gap-2">
+                <button onclick="startRegistration(); toggleMobileMenu()" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-kemenag">Daftar Individu Sekarang</button>
+                <button onclick="handleAdminNav(); toggleMobileMenu()" class="w-full py-3 rounded-xl text-sm font-semibold bg-slate-900 text-white">Login Panitia / Spreadsheet</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN CONTENT CONTAINER                                                -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow">
+
+        <!-- ================================================================= -->
+        <!-- VIEW 1: LANDING PAGE & INFORMASI                                  -->
+        <!-- ================================================================= -->
+        <section id="view-home" class="view-section">
+            <!-- Hero Banner -->
+            <div class="relative bg-gradient-to-br from-kemenag-dark via-kemenag to-emerald-800 text-white overflow-hidden">
+                <div class="absolute inset-0 opacity-10 pointer-events-none">
+                    <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" stroke-width="1"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid-pattern)" />
+                    </svg>
+                </div>
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-gold/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                            <div class="inline-flex flex-wrap items-center justify-center lg:justify-start gap-2.5 bg-white/10 backdrop-blur-md border border-white/20 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold">
+                                <span class="flex h-2.5 w-2.5 relative">
+                                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
+                                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-gold"></span>
+                                </span>
+                                <span>Pendaftaran Individu Terbuka • HAB ke-81 (2027)</span>
+                            </div>
+
+                            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                                Pekan Olahraga <br>
+                                <span class="text-gold">HAB Kemenag 2027</span>
+                            </h1>
+
+                            <p class="text-emerald-100 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                                Portal pendaftaran per individu untuk seluruh pegawai dan keluarga besar Kementerian Agama. Pilih cabang olahraga favorit Anda tanpa batasan kuota, dan pantau daftar peserta secara langsung.
+                            </p>
+
+                            <!-- Primary CTA Buttons -->
+                            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                                <button onclick="startRegistration()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gold hover:bg-gold-dark text-slate-900 font-bold text-base shadow-lg shadow-amber-500/30 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                                    <i class="fa-solid fa-user-pen"></i>
+                                    <span>Daftar Sekarang</span>
+                                </button>
+                                <button onclick="switchView('participants')" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/30 text-white font-semibold text-base transition flex items-center justify-center gap-2.5">
+                                    <i class="fa-solid fa-users-viewfinder"></i>
+                                    <span>Lihat Daftar Peserta</span>
+                                </button>
+                            </div>
+
+                            <!-- Quick Stats Strip -->
+                            <div class="grid grid-cols-3 gap-4 pt-6 border-t border-white/15 max-w-lg mx-auto lg:mx-0">
+                                <div>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-gold">6</p>
+                                    <p class="text-xs text-emerald-100 font-medium">Cabang Olahraga</p>
+                                </div>
+                                <div>
+                                    <p id="hero-registered-count" class="text-2xl sm:text-3xl font-extrabold text-white">0</p>
+                                    <p class="text-xs text-emerald-100 font-medium">Peserta Terdaftar</p>
+                                </div>
+                                <div>
+                                    <p class="text-2xl sm:text-3xl font-extrabold text-emerald-300"><i class="fa-solid fa-infinity"></i></p>
+                                    <p class="text-xs text-emerald-100 font-medium">Tanpa Batas Kuota</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Side Visual Emblem Card -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="relative w-full max-w-md bg-white/10 backdrop-blur-lg border border-white/20 rounded-3xl p-8 shadow-2xl text-center">
+                                <div class="flex items-center justify-center gap-6 mb-6">
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-20 h-20 rounded-2xl bg-white shadow-lg flex items-center justify-center p-3">
+                                            <svg viewBox="0 0 64 64" class="w-full h-full">
+                                                <polygon points="32,4 40,22 60,24 45,37 49,57 32,47 15,57 19,37 4,24 24,22" fill="#006837"/>
+                                                <circle cx="32" cy="33" r="10" fill="#FBB03B"/>
+                                                <path d="M26 33 L32 28 L38 33 L32 38 Z" fill="#006837"/>
+                                            </svg>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-emerald-100 mt-2">IKHLAS BERAMAL</span>
+                                    </div>
+                                    <div class="h-12 w-px bg-white/25"></div>
+                                    <div class="flex flex-col items-center">
+                                        <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold to-amber-500 shadow-lg flex flex-col items-center justify-center text-slate-900">
+                                            <span class="text-[10px] font-extrabold tracking-widest uppercase">HAB KE</span>
+                                            <span class="text-3xl font-black leading-none">81</span>
+                                            <span class="text-[10px] font-bold">2027</span>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-gold mt-2">1946 — 2027</span>
+                                    </div>
+                                </div>
+
+                                <div class="bg-kemenag-dark/60 rounded-2xl p-4 border border-white/10 text-left space-y-2.5">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-emerald-200"><i class="fa-regular fa-calendar mr-1.5 text-gold"></i>Batas Pendaftaran</span>
+                                        <span class="font-bold text-white">08 Desember 2026</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-emerald-200"><i class="fa-solid fa-user-check mr-1.5 text-gold"></i>Sistem Daftar</span>
+                                        <span class="font-bold text-white">Per Individu (Bebas Kuota)</span>
+                                    </div>
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="text-emerald-200"><i class="fa-solid fa-database mr-1.5 text-gold"></i>Penyimpanan Data</span>
+                                        <span id="hero-sync-badge" class="font-bold text-emerald-300">Siap Google Sheets</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: Cabang Olahraga & Koordinator Resmi -->
+            <div id="section-cabor" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-kemenag bg-kemenag-light px-3 py-1 rounded-full">6 Cabang Olahraga Resmi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Cabang Lomba & Koordinator Olahraga</h2>
+                        <p class="text-slate-500 mt-1 text-sm sm:text-base">Pilih cabang olahraga yang ingin Anda ikuti. Pendaftaran terbuka tanpa batasan kuota.</p>
+                    </div>
+                    <button onclick="switchView('participants')" class="inline-flex items-center gap-2 text-sm font-bold text-kemenag hover:text-kemenag-dark">
+                        Lihat Rekap Nama Peserta per Cabor <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <!-- Dynamic Sports Grid with Coordinator Info -->
+                <div id="sports-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Section: Timeline Kegiatan -->
+            <div id="section-jadwal" class="bg-white border-y border-slate-200 py-16">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-700 bg-gold-light px-3 py-1 rounded-full">Agenda Resmi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-3">Timeline Kegiatan HAB Kemenag ke-81</h2>
+                        <p class="text-slate-500 mt-2 text-sm sm:text-base">Catat jadwal penting mulai dari batas pendaftaran hingga pelaksanaan pertandingan.</p>
+                    </div>
+
+                    <div class="relative mb-12">
+                        <div class="hidden md:block absolute top-8 left-0 right-0 h-1 bg-slate-200 rounded-full"></div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
+                            <div class="bg-surface rounded-2xl p-6 border border-slate-200 relative hover:border-kemenag transition shadow-sm">
+                                <div class="w-12 h-12 rounded-2xl bg-kemenag text-white flex items-center justify-center font-bold text-lg mb-4 shadow-md relative z-10">
+                                    <i class="fa-solid fa-file-signature"></i>
+                                </div>
+                                <span class="text-xs font-bold text-kemenag uppercase">s.d. 08 Des 2026</span>
+                                <h3 class="font-bold text-slate-900 text-lg mt-1">Pendaftaran Individu</h3>
+                                <p class="text-sm text-slate-600 mt-2">Setiap peserta mendaftarkan nama masing-masing dan memilih cabang olahraga yang diminati.</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-6 border border-slate-200 relative hover:border-kemenag transition shadow-sm">
+                                <div class="w-12 h-12 rounded-2xl bg-gold text-slate-900 flex items-center justify-center font-bold text-lg mb-4 shadow-md relative z-10">
+                                    <i class="fa-solid fa-clipboard-check"></i>
+                                </div>
+                                <span class="text-xs font-bold text-amber-700 uppercase">09 — 11 Des 2026</span>
+                                <h3 class="font-bold text-slate-900 text-lg mt-1">Rekap & Pembagian Tim</h3>
+                                <p class="text-sm text-slate-600 mt-2">Koordinator masing-masing cabor merekap data peserta dan menyusun pembagian tim/bagan.</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-6 border border-slate-200 relative hover:border-kemenag transition shadow-sm">
+                                <div class="w-12 h-12 rounded-2xl bg-slate-900 text-gold flex items-center justify-center font-bold text-lg mb-4 shadow-md relative z-10">
+                                    <i class="fa-solid fa-users-gear"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-700 uppercase">14 Des 2026</span>
+                                <h3 class="font-bold text-slate-900 text-lg mt-1">Technical Meeting</h3>
+                                <p class="text-sm text-slate-600 mt-2">Rapat teknis bersama Koordinator Olahraga, pencabutan undian (drawing), dan jadwal main.</p>
+                            </div>
+                            <div class="bg-surface rounded-2xl p-6 border border-slate-200 relative hover:border-kemenag transition shadow-sm">
+                                <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg mb-4 shadow-md relative z-10">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+                                <span class="text-xs font-bold text-emerald-700 uppercase">16 Des — 3 Jan 2027</span>
+                                <h3 class="font-bold text-slate-900 text-lg mt-1">Pertandingan & Puncak</h3>
+                                <p class="text-sm text-slate-600 mt-2">Pelaksanaan seluruh cabang olahraga hingga babak final dan puncak peringatan HAB ke-81.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 2: FORMULIR PENDAFTARAN PER INDIVIDU                         -->
+        <!-- ================================================================= -->
+        <section id="view-register" class="view-section hidden py-10 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div class="flex items-center justify-between mb-6">
+                <button onclick="switchView('home')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-kemenag transition">
+                    <i class="fa-solid fa-arrow-left"></i> Kembali ke Beranda
+                </button>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-kemenag-light text-kemenag">Batas Daftar: 08 Des 2026</span>
+            </div>
+
+            <form id="registration-form" onsubmit="handleFormSubmit(event)" class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200 space-y-8">
+                <!-- Header Form -->
+                <div class="border-b border-slate-100 pb-5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700 bg-gold-light px-3 py-1 rounded-full">Pendaftaran Per Individu</span>
+                    <h2 class="text-2xl font-extrabold text-slate-900 mt-2">Formulir Pendaftaran Peserta HAB ke-81</h2>
+                    <p class="text-sm text-slate-500 mt-1">Masukkan identitas diri Anda dan pilih cabang olahraga yang akan diikuti. Nama Anda akan otomatis terdata pada cabang olahraga pilihan.</p>
+                </div>
+
+                <!-- Bagian 1: Identitas Diri Peserta -->
+                <div class="space-y-5">
+                    <h3 class="text-base font-extrabold text-kemenag flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-kemenag text-white text-xs flex items-center justify-center">1</span>
+                        Identitas Peserta
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Lengkap <span class="text-red-500">*</span></label>
+                            <input type="text" id="input-fullname" required placeholder="Masukkan nama lengkap Anda beserta gelar (jika ada)" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">NIP / NIK / No. Identitas <span class="text-red-500">*</span></label>
+                            <input type="text" id="input-nip" required placeholder="Masukkan NIP / NIK / NISN" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-red-500">*</span></label>
+                            <select id="input-gender" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none bg-white text-sm">
+                                <option value="">-- Pilih Jenis Kelamin --</option>
+                                <option value="Putra">Laki-laki (Putra)</option>
+                                <option value="Putri">Perempuan (Putri)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Status / Jabatan <span class="text-red-500">*</span></label>
+                            <select id="input-role" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none bg-white text-sm">
+                                <option value="ASN">ASN (PNS / PPPK)</option>
+                                <option value="Non-ASN">Pegawai Non-ASN / Honorer</option>
+                                <option value="Siswa/Mahasiswa">Siswa / Mahasiswa</option>
+                                <option value="Dharma Wanita">Dharma Wanita Persatuan (DWP)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nomor WhatsApp Aktif <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"><i class="fa-brands fa-whatsapp text-emerald-600"></i></span>
+                                <input type="tel" id="input-wa" required pattern="[0-9]{10,15}" placeholder="081234567890" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Jenis Unit Kerja / Satker <span class="text-red-500">*</span></label>
+                            <select id="input-satker-type" required class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none bg-white text-sm">
+                                <option value="">-- Pilih Jenis Unit Kerja --</option>
+                                <option value="Kanwil Kemenag">Kanwil Kementerian Agama</option>
+                                <option value="Kankemenag Kab/Kota">Kankemenag Kab/Kota</option>
+                                <option value="Madrasah (MAN/MTsN/MIN)">Madrasah (MAN / MTsN / MIN)</option>
+                                <option value="KUA Kecamatan">KUA Kecamatan</option>
+                                <option value="PTKN (UIN/IAIN/STAIN)">PTKN (UIN / IAIN / STAIN)</option>
+                                <option value="Unit Pelaksana Teknis (UPT)">UPT / Bidang / Seksi</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Satker / Bidang / Seksi <span class="text-red-500">*</span></label>
+                            <input type="text" id="input-satker-name" required placeholder="Contoh: Seksi Bimas Islam / MAN 1 / KUA Kota" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag focus:border-kemenag outline-none text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 2: Pemilihan Cabang Olahraga (Tanpa Kuota) -->
+                <div class="space-y-4 pt-4 border-t border-slate-100">
+                    <h3 class="text-base font-extrabold text-kemenag flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-kemenag text-white text-xs flex items-center justify-center">2</span>
+                        Pilih Cabang Olahraga <span class="text-red-500">*</span>
+                    </h3>
+
+                    <div id="form-sports-options" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        <!-- Rendered via JS -->
+                    </div>
+                    <input type="hidden" id="input-sport-id" required>
+
+                    <!-- Info Koordinator Cabor yang Dipilih -->
+                    <div id="selected-sport-coordinator-box" class="hidden bg-kemenag-light/70 border border-kemenag/25 rounded-2xl p-4 text-sm text-kemenag-dark">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-user-tie text-kemenag text-xl mt-0.5"></i>
+                            <div id="selected-sport-coordinator-text" class="space-y-1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bagian 3: Keterangan Tambahan (Opsional) -->
+                <div class="space-y-4 pt-4 border-t border-slate-100">
+                    <h3 class="text-base font-extrabold text-kemenag flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-lg bg-kemenag text-white text-xs flex items-center justify-center">3</span>
+                        Keterangan Tambahan (Opsional)
+                    </h3>
+                    <input type="text" id="input-notes" placeholder="Contoh: Posisi Kiper / Nomor Punggung 10 / Ganda Campuran (boleh dikosongkan)" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                </div>
+
+                <!-- Submit Controls -->
+                <div class="flex flex-col-reverse sm:flex-row justify-between gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="switchView('home')" class="px-6 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" id="btn-submit-registration" class="px-8 py-4 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-sm shadow-lg shadow-emerald-700/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Kirim Pendaftaran Sekarang</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 3: DAFTAR PESERTA PER CABANG OLAHRAGA (PRINT, EDIT, HAPUS)   -->
+        <!-- ================================================================= -->
+        <section id="view-participants" class="view-section hidden py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <!-- Header Bar -->
+            <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-kemenag bg-kemenag-light px-3 py-1 rounded-full">Rekap Real-Time per Cabang Olahraga</span>
+                    <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Daftar Peserta Terdaftar HAB ke-81</h1>
+                    <p class="text-sm text-slate-500">Nama peserta otomatis terdata sesuai cabang olahraga yang dipilih. Anda dapat mengedit, menghapus, atau mencetak daftar per cabang olahraga.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <button onclick="startRegistration()" class="px-4 py-2.5 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Peserta
+                    </button>
+                    <button onclick="printParticipantsList()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-print text-gold"></i> Print Daftar
+                    </button>
+                    <button onclick="exportToExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-file-excel"></i> Ekspor Excel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter Tabs per Cabang Olahraga + Search -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm mb-6 space-y-4">
+                <div id="participants-sport-tabs" class="flex flex-wrap gap-2">
+                    <!-- Tabs Rendered Dynamically -->
+                </div>
+                <div class="relative max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="participants-search" oninput="renderParticipantsView()" placeholder="Cari nama peserta, NIP, atau satker..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-kemenag outline-none">
+                </div>
+            </div>
+
+            <!-- Grouped Participants Tables by Sport -->
+            <div id="participants-grouped-container" class="space-y-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 4: HALAMAN KONFIRMASI & TIKET PENDAFTARAN INDIVIDU           -->
+        <!-- ================================================================= -->
+        <section id="view-ticket" class="view-section hidden py-10 px-4 sm:px-6 lg:px-8 max-w-3xl mx-auto">
+            <div class="flex items-center justify-between mb-6 no-print">
+                <button onclick="switchView('participants')" class="inline-flex items-center gap-2 text-sm font-semibold text-kemenag hover:underline">
+                    <i class="fa-solid fa-list-check"></i> Lihat Daftar Peserta Cabor
+                </button>
+                <button onclick="switchView('home')" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-slate-800">
+                    <i class="fa-solid fa-house"></i> Beranda
+                </button>
+            </div>
+
+            <div id="printable-area" class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-kemenag-dark via-kemenag to-emerald-700 text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shrink-0">
+                            <i class="fa-solid fa-award text-3xl text-gold"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs uppercase tracking-widest text-gold font-bold">Bukti Pendaftaran Individu</p>
+                            <h2 class="text-xl sm:text-2xl font-extrabold">Pekan Olahraga HAB Kemenag ke-81</h2>
+                            <p class="text-xs text-emerald-100 mt-0.5">Tahun 2027 • Kementerian Agama Republik Indonesia</p>
+                        </div>
+                    </div>
+                    <span class="px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-400 text-slate-950 shadow-sm">
+                        <i class="fa-solid fa-circle-check mr-1"></i> Terdaftar
+                    </span>
+                </div>
+
+                <div class="p-6 sm:p-8 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+                    <div class="md:col-span-8 space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surface p-5 rounded-2xl border border-slate-200">
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase">Kode Registrasi</p>
+                                <p id="ticket-code" class="text-lg font-extrabold text-kemenag font-mono mt-0.5"></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase">Cabang Olahraga</p>
+                                <p id="ticket-sport" class="text-base font-extrabold text-slate-900 mt-0.5"></p>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <p class="text-xs text-slate-400 font-semibold uppercase">Nama Peserta</p>
+                                <p id="ticket-name" class="text-base font-bold text-slate-900 mt-0.5"></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase">NIP / NIK / Identitas</p>
+                                <p id="ticket-nip" class="text-sm font-mono font-semibold text-slate-700 mt-0.5"></p>
+                            </div>
+                            <div>
+                                <p class="text-xs text-slate-400 font-semibold uppercase">Jenis Kelamin & Status</p>
+                                <p id="ticket-meta" class="text-sm font-semibold text-slate-700 mt-0.5"></p>
+                            </div>
+                            <div class="sm:col-span-2">
+                                <p class="text-xs text-slate-400 font-semibold uppercase">Unit Kerja / Satker</p>
+                                <p id="ticket-satker" class="text-sm font-semibold text-slate-800 mt-0.5"></p>
+                            </div>
+                        </div>
+
+                        <!-- Info Koordinator Cabor -->
+                        <div class="bg-kemenag-light/60 border border-kemenag/20 rounded-2xl p-4 text-xs text-kemenag-dark">
+                            <p class="font-bold text-sm mb-1"><i class="fa-solid fa-user-tie mr-1.5"></i>Koordinator Cabang Olahraga:</p>
+                            <div id="ticket-coordinator-info"></div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-4 flex flex-col items-center justify-center bg-surface border border-slate-200 rounded-2xl p-5 text-center">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">QR Bukti Daftar</p>
+                        <div id="ticket-qrcode" class="p-3 bg-white rounded-2xl shadow-sm border border-slate-200 inline-block"></div>
+                        <p id="ticket-date" class="text-[11px] text-slate-400 mt-3"></p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 border-t border-slate-200 px-6 sm:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 no-print">
+                    <button onclick="window.print()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-print text-gold"></i> Cetak / Simpan PDF
+                    </button>
+                    <button onclick="switchView('participants')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-users"></i> Lihat Daftar Peserta Cabor
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- VIEW 5: DASHBOARD PANITIA & KONEKSI GOOGLE SPREADSHEET            -->
+        <!-- ================================================================= -->
+        <section id="view-admin" class="view-section hidden py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-kemenag text-white text-xs font-bold uppercase">Panel Panitia</span>
+                        <span id="admin-sync-indicator" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Penyimpanan Lokal
+                        </span>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 mt-2">Dashboard Panitia & Spreadsheet HAB ke-81</h1>
+                    <p class="text-sm text-slate-500">Kelola data peserta, hubungkan ke Google Spreadsheet, dan cetak rekap per cabang olahraga.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openSheetsConfigModal()" class="px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-table text-emerald-600"></i> Koneksi Spreadsheet
+                    </button>
+                    <button onclick="syncFromGoogleSheets()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate text-kemenag"></i> Sinkronkan
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-right-from-bracket"></i> Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ringkasan Jumlah Peserta per Cabor -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 mb-8" id="admin-sport-stats">
+                <!-- Populated via JS -->
+            </div>
+
+            <!-- Action Bar Admin -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-6 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-grow">
+                        <div class="relative flex-grow max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="admin-search" oninput="renderAdminTable()" placeholder="Cari nama peserta, NIP, atau satker..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-kemenag outline-none">
+                        </div>
+                        <select id="admin-filter-sport" onchange="renderAdminTable()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-kemenag outline-none">
+                            <option value="ALL">Semua Cabang Olahraga</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <button onclick="exportToExcel()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-file-excel"></i> Ekspor Excel
+                        </button>
+                        <button onclick="printParticipantsList(document.getElementById('admin-filter-sport').value)" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition flex items-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-print text-gold"></i> Print Rekap
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[900px]">
+                        <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="py-3.5 px-4">Kode & Tgl</th>
+                                <th class="py-3.5 px-4">Nama Peserta & NIP</th>
+                                <th class="py-3.5 px-4">Cabang Olahraga</th>
+                                <th class="py-3.5 px-4">Satker / Unit Kerja</th>
+                                <th class="py-3.5 px-4">WhatsApp</th>
+                                <th class="py-3.5 px-4 text-right">Aksi (Edit / Hapus)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- FOOTER                                                                -->
+    <!-- ===================================================================== -->
+    <footer class="bg-slate-900 text-slate-300 mt-16 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-kemenag flex items-center justify-center text-gold font-bold">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-white">Panitia Pekan Olahraga HAB Kemenag ke-81 (2027)</p>
+                    <p class="text-xs text-slate-400">Ikhlas Beramal • Sportif, Solid, Berprestasi</p>
+                </div>
+            </div>
+            <p class="text-xs text-slate-400">&copy; 2027 Kementerian Agama RI. Terintegrasi Google Spreadsheet.</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- FLOATING WHATSAPP HELPDESK BUTTON                                     -->
+    <!-- ===================================================================== -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Panitia%20POR%20HAB%20Kemenag%20ke-81%2C%20saya%20butuh%20bantuan%20terkait%20pendaftaran."
+       target="_blank" rel="noopener noreferrer"
+       class="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-3.5 rounded-full shadow-2xl shadow-emerald-900/30 transition-all hover:scale-105 no-print"
+       aria-label="Helpdesk WhatsApp Panitia">
+        <i class="fa-brands fa-whatsapp text-2xl"></i>
+        <span class="hidden sm:inline-block text-sm font-bold pr-1">Helpdesk Panitia</span>
+    </a>
+
+    <!-- ===================================================================== -->
+    <!-- MODALS COLLECTION                                                     -->
+    <!-- ===================================================================== -->
+
+    <!-- MODAL 1: EDIT PESERTA -->
+    <div id="modal-edit" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl animate-modal max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <h3 class="text-xl font-extrabold text-slate-900">Edit Data Peserta</h3>
+                <button onclick="closeModal('modal-edit')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="saveEditedParticipant(event)" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                    <input type="text" id="edit-fullname" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">NIP / NIK *</label>
+                        <input type="text" id="edit-nip" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+                        <select id="edit-gender" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                            <option value="Putra">Putra</option>
+                            <option value="Putri">Putri</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Status / Jabatan *</label>
+                        <select id="edit-role" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                            <option value="ASN">ASN (PNS / PPPK)</option>
+                            <option value="Non-ASN">Pegawai Non-ASN / Honorer</option>
+                            <option value="Siswa/Mahasiswa">Siswa / Mahasiswa</option>
+                            <option value="Dharma Wanita">Dharma Wanita Persatuan (DWP)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                        <input type="tel" id="edit-wa" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Cabang Olahraga *</label>
+                    <select id="edit-sport-id" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-kemenag outline-none text-sm"></select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Satker *</label>
+                        <select id="edit-satker-type" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                            <option value="Kanwil Kemenag">Kanwil Kemenag</option>
+                            <option value="Kankemenag Kab/Kota">Kankemenag Kab/Kota</option>
+                            <option value="Madrasah (MAN/MTsN/MIN)">Madrasah (MAN/MTsN/MIN)</option>
+                            <option value="KUA Kecamatan">KUA Kecamatan</option>
+                            <option value="PTKN (UIN/IAIN/STAIN)">PTKN (UIN/IAIN/STAIN)</option>
+                            <option value="Unit Pelaksana Teknis (UPT)">UPT / Bidang / Seksi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Satker *</label>
+                        <input type="text" id="edit-satker-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Keterangan Tambahan</label>
+                    <input type="text" id="edit-notes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-edit')" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-sm shadow-sm">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: KONFIRMASI HAPUS PESERTA -->
+    <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-modal text-center">
+            <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">Hapus Data Peserta?</h3>
+            <p id="delete-confirm-text" class="text-sm text-slate-500 mt-2 mb-6"></p>
+            <input type="hidden" id="delete-target-id">
+            <div class="flex justify-center gap-3">
+                <button onclick="closeModal('modal-delete')" class="px-6 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Batal</button>
+                <button onclick="confirmDeleteParticipant()" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: LOGIN PANITIA -->
+    <div id="modal-login" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl animate-modal">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-slate-900 text-gold flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900">Login Panitia</h3>
+                </div>
+                <button onclick="closeModal('modal-login')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-5">Masuk untuk mengelola koneksi Google Spreadsheet & rekap panitia.</p>
+
+            <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+                    <input type="text" id="login-username" required placeholder="admin" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm">
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-center justify-between">
+                    <span>Demo: <strong>admin</strong> / <strong>hab81kemenag</strong></span>
+                    <button type="button" onclick="fillDemoLogin()" class="underline font-bold text-kemenag">Isi Otomatis</button>
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: KONFIGURASI GOOGLE SPREADSHEET & APPS SCRIPT -->
+    <div id="modal-sheets" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl animate-modal max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">
+                        <i class="fa-solid fa-table"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-slate-900">Integrasi Google Spreadsheet</h3>
+                        <p class="text-xs text-slate-500">Sinkronisasi otomatis tambah, edit, dan hapus ke Google Sheets</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-sheets')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-bold text-slate-800 mb-1.5">URL Web App Google Apps Script</label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-grow px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-kemenag outline-none text-sm font-mono">
+                        <button type="button" id="btn-test-gas" onclick="testSheetsConnection()" class="px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm transition shrink-0 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plug text-gold"></i> Tes Koneksi
+                        </button>
+                    </div>
+                    <p id="gas-test-result" class="text-xs text-slate-500 mt-1.5">Kosongkan jika menggunakan Mode Penyimpanan Lokal. Untuk produksi, Anda juga dapat menempelkan URL ini langsung di konstanta <code>DEFAULT_GAS_WEBAPP_URL</code> pada kode HTML.</p>
+                </div>
+
+                <div class="bg-surface border border-slate-200 rounded-2xl p-4 space-y-2 text-xs text-slate-700">
+                    <p class="font-bold text-slate-900 text-sm">Cara Menghubungkan ke Google Spreadsheet:</p>
+                    <ol class="list-decimal pl-5 space-y-1.5">
+                        <li>Buka Google Spreadsheet baru &rarr; klik <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+                        <li>Salin kode dari file <strong>Code.gs</strong> (atau salin dari kotak di bawah) lalu tempel ke editor Apps Script.</li>
+                        <li>Jalankan fungsi <code>setupInitialSheets</code> sekali untuk memberi izin akses & membuat 6 sheet cabor.</li>
+                        <li>Klik <strong>Terapkan (Deploy) &rarr; Deployment Baru &rarr; Aplikasi Web</strong>.</li>
+                        <li>Atur "Jalankan sebagai": <strong>Saya</strong> dan "Yang memiliki akses": <strong>Siapa saja (Anyone)</strong>, lalu salin URL Web App ke kolom di atas.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-bold text-slate-700">Kode Google Apps Script (Code.gs)</span>
+                        <button type="button" onclick="copyGasScript()" class="px-3 py-1.5 rounded-lg bg-kemenag text-white text-xs font-bold hover:bg-kemenag-dark transition">
+                            <i class="fa-regular fa-copy mr-1"></i> Salin Kode
+                        </button>
+                    </div>
+                    <textarea id="gas-script-code" readonly rows="8" class="w-full p-3 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] leading-relaxed outline-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-3 pt-5 mt-5 border-t border-slate-100">
+                <button onclick="closeModal('modal-sheets')" class="px-5 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">Batal</button>
+                <button onclick="saveSheetsConfig()" class="px-6 py-2.5 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-sm shadow-sm">Simpan Koneksi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+    <!-- ===================================================================== -->
+    <script>
+        /* ===================================================================
+         * 1. KONFIGURASI 6 CABANG OLAHRAGA & KOORDINATOR (SESUAI GAMBAR)
+         * =================================================================== */
+        const SPORTS_CONFIG = [
+            {
+                id: 'bulutangkis',
+                code: 'BDM',
+                name: 'Bulutangkis',
+                icon: 'fa-solid fa-feather-pointed',
+                coordinator: 'Irsyad Ngabito, S.Fil.I',
+                members: [
+                    'Sagita Naue, SE',
+                    'Sriyanti Palisu Rona S.Th'
+                ]
+            },
+            {
+                id: 'tenismeja',
+                code: 'TTM',
+                name: 'Tenis Meja',
+                icon: 'fa-solid fa-table-tennis-paddle-ball',
+                coordinator: 'Salsi Podu, SE',
+                members: [
+                    'Nurhayati Akuba, S.Pd.I',
+                    'Irwan Aday, S.Ag'
+                ]
+            },
+            {
+                id: 'vollyball',
+                code: 'VOL',
+                name: 'Volly Ball',
+                icon: 'fa-solid fa-volleyball',
+                coordinator: 'Lubis Buheli, S.Ag',
+                members: [
+                    'Nasir Humolungo, S.Pd.I',
+                    'Jesiska Butar Butar S.TH'
+                ]
+            },
+            {
+                id: 'futsal',
+                code: 'FUT',
+                name: 'Futsal',
+                icon: 'fa-solid fa-futbol',
+                coordinator: 'Abdul R. Utina, M.Pd',
+                members: [
+                    "Abdul Mu'min, M.HI",
+                    'Yasir Usman, S.Pd.I'
+                ]
+            },
+            {
+                id: 'takraw',
+                code: 'TKW',
+                name: 'Takraw',
+                icon: 'fa-solid fa-circle-dot',
+                coordinator: 'Erwin Kai, SE',
+                members: [
+                    'Andi Nurdin, S. Ag',
+                    'Ihsan Bakari, SE'
+                ]
+            },
+            {
+                id: 'catur',
+                code: 'CTR',
+                name: 'Catur',
+                icon: 'fa-solid fa-chess-knight',
+                coordinator: 'Fauzan, S.E.I.',
+                members: [
+                    'Mohammad Erlangga Gobel S.kom',
+                    'Muhammad Paputungan, S.Fil. I'
+                ]
+            }
+        ];
+
+        // Contoh data awal peserta individu agar tampilan rekap langsung terlihat
+        const DEFAULT_PARTICIPANTS = [
+            {
+                id: 'HAB81-BDM-001',
+                createdAt: '02/12/2026 09:10',
+                fullName: 'Hendra Wijaya, S.Ag',
+                nip: '198705142015031002',
+                gender: 'Putra',
+                role: 'ASN',
+                wa: '081244556677',
+                satkerType: 'Kanwil Kemenag',
+                satkerName: 'Subbag Umum & Humas',
+                sportId: 'bulutangkis',
+                sportName: 'Bulutangkis',
+                notes: 'Siap Ganda Putra'
+            },
+            {
+                id: 'HAB81-FUT-002',
+                createdAt: '02/12/2026 09:35',
+                fullName: 'Rizky Pratama, S.Pd',
+                nip: '199308102020121005',
+                gender: 'Putra',
+                role: 'ASN',
+                wa: '081355667788',
+                satkerType: 'Madrasah (MAN/MTsN/MIN)',
+                satkerName: 'MAN 1 Gorontalo',
+                sportId: 'futsal',
+                sportName: 'Futsal',
+                notes: 'Posisi Flank'
+            },
+            {
+                id: 'HAB81-VOL-003',
+                createdAt: '02/12/2026 10:15',
+                fullName: 'Nurul Aini, S.HI',
+                nip: '199104222018012003',
+                gender: 'Putri',
+                role: 'ASN',
+                wa: '085299887766',
+                satkerType: 'Kankemenag Kab/Kota',
+                satkerName: 'Kankemenag Kota Gorontalo',
+                sportId: 'vollyball',
+                sportName: 'Volly Ball',
+                notes: 'Tosser'
+            }
+        ];
+
+        // Kode Google Apps Script (Mendukung Create, Update/Edit, dan Delete)
+        const GAS_TEMPLATE_CODE = `// Google Apps Script - Pendaftaran Individu POR HAB Kemenag ke-81 (2027)
+function doGet(e) {
+  const sheet = getOrCreateSheet();
+  const rows = sheet.getDataRange().getValues();
+  rows.shift(); // hapus header
+  const data = rows.map(r => {
+    try { return JSON.parse(r[10]); } catch(err) { return null; }
+  }).filter(Boolean);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: data }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const sheet = getOrCreateSheet();
+  const payload = JSON.parse(e.postData.contents);
+  const action = payload.action || 'create';
+  const item = payload.data;
+
+  if (action === 'create') {
+    sheet.appendRow([
+      item.id, item.createdAt, item.sportName, item.fullName,
+      "'" + item.nip, item.gender, item.role,
+      item.satkerType + ' - ' + item.satkerName, "'" + item.wa,
+      item.notes || '-', JSON.stringify(item)
+    ]);
+  } else if (action === 'update') {
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (rows[i][0] === item.id) {
+        sheet.getRange(i + 1, 1, 1, 11).setValues([[
+          item.id, item.createdAt, item.sportName, item.fullName,
+          "'" + item.nip, item.gender, item.role,
+          item.satkerType + ' - ' + item.satkerName, "'" + item.wa,
+          item.notes || '-', JSON.stringify(item)
+        ]]);
+        break;
+      }
+    }
+  } else if (action === 'delete') {
+    const rows = sheet.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      if (rows[i][0] === item.id) {
+        sheet.deleteRow(i + 1);
+        break;
+      }
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success' }))
+        // Kode Google Apps Script ringkas (versi lengkap tersedia di file Code.gs)
+        const GAS_TEMPLATE_CODE = `// Gunakan file lengkap Code.gs yang telah dibuat.
+// Pastikan Deploy sebagai Aplikasi Web -> Akses: Siapa saja (Anyone).
+// Sheet otomatis terbentuk: Peserta_HAB81 + 6 Sheet per Cabang Olahraga.`;
+
+        /* ===================================================================
+         * 2. KONFIGURASI KONEKSI BACKEND & STATE MANAGEMENT
+         * =================================================================== */
+        // PENTING: Tempel URL Web App Google Apps Script Anda di bawah ini agar
+        // SEMUA peserta yang membuka web langsung terhubung ke Google Spreadsheet.
+        const DEFAULT_GAS_WEBAPP_URL = '';
+
+        let participants = [];
+        let activeSportFilterTab = 'ALL';
+        let isAdminLoggedIn = false;
+        let gasWebAppUrl = localStorage.getItem('hab81_ind_gas_url') || DEFAULT_GAS_WEBAPP_URL;
+
+        /* ===================================================================
+         * 3. INITIALIZATION
+         * =================================================================== */
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadParticipants();
+            populateSportDropdowns();
+            renderLandingPage();
+            updateSyncBadges();
+            document.getElementById('gas-script-code').value = GAS_TEMPLATE_CODE;
+
+            // Jika URL Apps Script sudah terpasang, otomatis ambil data terbaru dari Google Sheets
+            if (gasWebAppUrl) {
+                await syncFromGoogleSheets(true);
+            }
+        });
+
+        function loadParticipants() {
+            try {
+                const stored = localStorage.getItem('hab81_ind_participants');
+                if (stored) {
+                    participants = JSON.parse(stored);
+                } else {
+                    participants = [...DEFAULT_PARTICIPANTS];
+                    saveParticipantsLocal();
+                }
+            } catch (err) {
+                participants = [...DEFAULT_PARTICIPANTS];
+            }
+        }
+
+        function saveParticipantsLocal() {
+            try {
+                localStorage.setItem('hab81_ind_participants', JSON.stringify(participants));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+            }
+        }
+
+        function populateSportDropdowns() {
+            const adminSelect = document.getElementById('admin-filter-sport');
+            const editSelect = document.getElementById('edit-sport-id');
+            const optionsHtml = SPORTS_CONFIG.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            adminSelect.innerHTML = '<option value="ALL">Semua Cabang Olahraga</option>' + optionsHtml;
+            editSelect.innerHTML = optionsHtml;
+        }
+
+        /* ===================================================================
+         * 4. NAVIGATION & HELPERS
+         * =================================================================== */
+        function switchView(viewName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewName === 'home') renderLandingPage();
+            if (viewName === 'participants') renderParticipantsView();
+            if (viewName === 'admin') renderAdminDashboard();
+        }
+
+        function navigateToSection(viewName, sectionId) {
+            switchView(viewName);
+            setTimeout(() => {
+                if (sectionId === 'top') {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                } else {
+                    const el = document.getElementById(sectionId);
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 80);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('hidden');
+            icon.className = menu.classList.contains('hidden') ? 'fa-solid fa-bars text-xl' : 'fa-solid fa-xmark text-xl';
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-kemenag text-white border-emerald-700',
+                error: 'bg-red-600 text-white border-red-700',
+                info: 'bg-slate-900 text-white border-slate-700',
+                warning: 'bg-amber-500 text-slate-950 border-amber-600'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3.5 rounded-2xl shadow-xl border text-sm font-semibold animate-modal ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-lg shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        /* ===================================================================
+         * 5. LANDING PAGE (CABANG OLAHRAGA + KOORDINATOR TANPA KUOTA)
+         * =================================================================== */
+        function renderLandingPage() {
+            document.getElementById('hero-registered-count').textContent = participants.length;
+
+            const grid = document.getElementById('sports-grid');
+            grid.innerHTML = SPORTS_CONFIG.map((sport, index) => {
+                const count = participants.filter(p => p.sportId === sport.id).length;
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-xl hover:border-kemenag/40 transition-all flex flex-col justify-between group">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-14 h-14 rounded-2xl bg-kemenag-light text-kemenag group-hover:bg-kemenag group-hover:text-gold transition-colors flex items-center justify-center text-2xl shadow-sm">
+                                    <i class="${sport.icon}"></i>
+                                </div>
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <i class="fa-solid fa-users mr-1"></i> ${count} Terdaftar
+                                </span>
+                            </div>
+
+                            <h3 class="text-xl font-extrabold text-slate-900">${index + 1}. ${sport.name}</h3>
+                            <p class="text-xs font-semibold text-kemenag mt-0.5">Pendaftaran Individu • Tanpa Batas Kuota</p>
+
+                            <!-- Informasi Koordinator Olahraga sesuai gambar -->
+                            <div class="mt-4 bg-surface rounded-2xl p-4 border border-slate-200/80 space-y-2">
+                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Koordinator Olahraga</p>
+                                <div class="space-y-1.5 text-xs">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <span class="font-bold text-slate-900">${sport.coordinator}</span>
+                                        <span class="px-2 py-0.5 rounded-md bg-kemenag text-white text-[10px] font-bold shrink-0">Koordinator</span>
+                                    </div>
+                                    ${sport.members.map(m => `
+                                        <div class="flex items-start justify-between gap-2 text-slate-600">
+                                            <span class="font-medium">${m}</span>
+                                            <span class="px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 text-[10px] font-semibold shrink-0">Anggota</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4 border-t border-slate-100 grid grid-cols-2 gap-2.5">
+                            <button onclick="openParticipantsBySport('${sport.id}')" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-xs transition">
+                                <i class="fa-solid fa-list mr-1 text-kemenag"></i> Lihat Peserta
+                            </button>
+                            <button onclick="startRegistration('${sport.id}')" class="py-2.5 px-3 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-xs shadow-sm transition">
+                                Daftar Cabor <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openParticipantsBySport(sportId) {
+            activeSportFilterTab = sportId;
+            switchView('participants');
+        }
+
+        function downloadJuknis() {
+            const content = `PETUNJUK TEKNIS & KOORDINATOR OLAHRAGA
+PEKAN OLAHRAGA HARI AMAL BHAKTI (HAB) KEMENAG KE-81 TAHUN 2027
+====================================================================
+
+1. SISTEM PENDAFTARAN
+   - Pendaftaran dilakukan per individu (masing-masing peserta mengisi nama & memilih cabor).
+   - Tidak ada batasan kuota pada setiap cabang olahraga.
+   - Batas Akhir Pendaftaran: 08 Desember 2026.
+
+2. DAFTAR CABANG OLAHRAGA & KOORDINATOR
+${SPORTS_CONFIG.map((s, i) => `   ${i+1}. ${s.name}
+      - ${s.coordinator} (Koordinator)
+      - ${s.members[0]} (Anggota)
+      - ${s.members[1]} (Anggota)`).join('\n\n')}
+
+3. JADWAL PENTING
+   - Batas Pendaftaran : 08 Desember 2026
+   - Technical Meeting : 14 Desember 2026
+   - Pertandingan      : 16 Desember 2026 s.d. 3 Januari 2027
+`;
+            const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Juknis_Koordinator_POR_HAB_81_2027.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Dokumen Juknis & Daftar Koordinator berhasil diunduh!', 'success');
+        }
+
+        /* ===================================================================
+         * 6. FORMULIR PENDAFTARAN INDIVIDU
+         * =================================================================== */
+        function startRegistration(preselectedSportId = '') {
+            document.getElementById('registration-form').reset();
+            document.getElementById('input-sport-id').value = '';
+            document.getElementById('selected-sport-coordinator-box').classList.add('hidden');
+
+            renderSportOptionsInForm();
+            if (preselectedSportId) {
+                selectSportInForm(preselectedSportId);
+            }
+            switchView('register');
+        }
+
+        function renderSportOptionsInForm() {
+            const container = document.getElementById('form-sports-options');
+            container.innerHTML = SPORTS_CONFIG.map(sport => {
+                const count = participants.filter(p => p.sportId === sport.id).length;
+                return `
+                    <button type="button" id="sport-opt-${sport.id}" onclick="selectSportInForm('${sport.id}')"
+                        class="sport-option-card text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-kemenag bg-white transition flex items-center gap-3.5 cursor-pointer">
+                        <div class="w-11 h-11 rounded-xl bg-kemenag-light text-kemenag flex items-center justify-center text-lg shrink-0">
+                            <i class="${sport.icon}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 text-sm truncate">${sport.name}</p>
+                            <p class="text-[11px] text-slate-500 truncate">Koor: ${sport.coordinator}</p>
+                            <p class="text-[11px] text-emerald-700 font-semibold">${count} peserta terdaftar</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSportInForm(sportId) {
+            const sport = SPORTS_CONFIG.find(s => s.id === sportId);
+            if (!sport) return;
+
+            document.getElementById('input-sport-id').value = sport.id;
+
+            document.querySelectorAll('.sport-option-card').forEach(el => {
+                el.classList.remove('border-kemenag', 'bg-kemenag-light/40', 'ring-2', 'ring-kemenag/20');
+                el.classList.add('border-slate-200', 'bg-white');
+            });
+            const activeCard = document.getElementById(`sport-opt-${sport.id}`);
+            if (activeCard) {
+                activeCard.classList.remove('border-slate-200', 'bg-white');
+                activeCard.classList.add('border-kemenag', 'bg-kemenag-light/40', 'ring-2', 'ring-kemenag/20');
+            }
+
+            const box = document.getElementById('selected-sport-coordinator-box');
+            box.classList.remove('hidden');
+            document.getElementById('selected-sport-coordinator-text').innerHTML = `
+                <p class="font-bold text-kemenag-dark">Koordinator Cabang ${sport.name}:</p>
+                <p><strong>${sport.coordinator}</strong> (Koordinator)</p>
+                <p class="text-xs text-slate-700">Anggota: ${sport.members.join(' • ')}</p>
+            `;
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const sportId = document.getElementById('input-sport-id').value;
+            if (!sportId) {
+                showToast('Silakan pilih salah satu Cabang Olahraga terlebih dahulu.', 'error');
+                return;
+            }
+
+            const sport = SPORTS_CONFIG.find(s => s.id === sportId);
+            const seqNumber = String(participants.length + 1).padStart(3, '0');
+            const regCode = `HAB81-${sport.code}-${seqNumber}`;
+            const now = new Date();
+            const createdAt = `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+            const newParticipant = {
+                id: regCode,
+                createdAt,
+                fullName: document.getElementById('input-fullname').value.trim(),
+                nip: document.getElementById('input-nip').value.trim(),
+                gender: document.getElementById('input-gender').value,
+                role: document.getElementById('input-role').value,
+                wa: document.getElementById('input-wa').value.trim(),
+                satkerType: document.getElementById('input-satker-type').value,
+                satkerName: document.getElementById('input-satker-name').value.trim(),
+                sportId: sport.id,
+                sportName: sport.name,
+                notes: document.getElementById('input-notes').value.trim()
+            };
+
+            const btn = document.getElementById('btn-submit-registration');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Server...';
+
+            participants.push(newParticipant);
+            saveParticipantsLocal();
+
+            if (gasWebAppUrl) {
+                const syncRes = await sendToGoogleSheets('create', newParticipant);
+                if (syncRes.ok) {
+                    showToast(`Berhasil! ${newParticipant.fullName} tersimpan di Google Spreadsheet.`, 'success');
+                } else {
+                    showToast(`Tersimpan lokal. Gagal kirim ke Spreadsheet: ${syncRes.message}`, 'warning');
+                }
+            } else {
+                showToast(`Berhasil! ${newParticipant.fullName} terdaftar di cabang ${sport.name}.`, 'success');
+            }
+
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> <span>Kirim Pendaftaran Sekarang</span>';
+
+            renderTicketView(newParticipant);
+            switchView('ticket');
+        }
+
+        /* ===================================================================
+         * 7. HALAMAN DAFTAR PESERTA PER CABANG OLAHRAGA (EDIT, HAPUS, PRINT)
+         * =================================================================== */
+        function renderParticipantsView() {
+            // Render Filter Tabs
+            const tabsContainer = document.getElementById('participants-sport-tabs');
+            const allCount = participants.length;
+            let tabsHtml = `
+                <button onclick="setParticipantTab('ALL')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${activeSportFilterTab === 'ALL' ? 'bg-kemenag text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    Semua Cabor (${allCount})
+                </button>
+            `;
+            SPORTS_CONFIG.forEach(s => {
+                const cnt = participants.filter(p => p.sportId === s.id).length;
+                tabsHtml += `
+                    <button onclick="setParticipantTab('${s.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition ${activeSportFilterTab === s.id ? 'bg-kemenag text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                        ${s.name} (${cnt})
+                    </button>
+                `;
+            });
+            tabsContainer.innerHTML = tabsHtml;
+
+            // Filter Data
+            const query = document.getElementById('participants-search').value.trim().toLowerCase();
+            const sportsToShow = activeSportFilterTab === 'ALL'
+                ? SPORTS_CONFIG
+                : SPORTS_CONFIG.filter(s => s.id === activeSportFilterTab);
+
+            const container = document.getElementById('participants-grouped-container');
+            container.innerHTML = sportsToShow.map(sport => {
+                const list = participants.filter(p => {
+                    const matchSport = p.sportId === sport.id;
+                    const matchQuery = !query ||
+                        p.fullName.toLowerCase().includes(query) ||
+                        p.nip.toLowerCase().includes(query) ||
+                        p.satkerName.toLowerCase().includes(query) ||
+                        p.id.toLowerCase().includes(query);
+                    return matchSport && matchQuery;
+                });
+
+                return `
+                    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- Sport Group Header + Coordinator Info -->
+                        <div class="bg-gradient-to-r from-kemenag-light/80 to-white px-6 py-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-2xl bg-kemenag text-gold flex items-center justify-center text-xl shrink-0 shadow-sm">
+                                    <i class="${sport.icon}"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2.5 flex-wrap">
+                                        <h2 class="text-xl font-extrabold text-slate-900">${sport.name}</h2>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-kemenag text-white text-xs font-bold">${list.length} Peserta</span>
+                                    </div>
+                                    <p class="text-xs text-slate-700 mt-1">
+                                        <strong>Koordinator:</strong> ${sport.coordinator} &nbsp;|&nbsp;
+                                        <strong>Anggota:</strong> ${sport.members.join(', ')}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                <button onclick="startRegistration('${sport.id}')" class="px-3.5 py-2 rounded-xl bg-kemenag hover:bg-kemenag-dark text-white font-bold text-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Daftar ${sport.name}
+                                </button>
+                                <button onclick="printParticipantsList('${sport.id}')" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-print text-gold"></i> Print Cabor Ini
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Table of Participants in this Sport -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[780px]">
+                                <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-3 px-4 w-12 text-center">No</th>
+                                        <th class="py-3 px-4">Nama Peserta</th>
+                                        <th class="py-3 px-4">NIP / NIK</th>
+                                        <th class="py-3 px-4">L/P & Status</th>
+                                        <th class="py-3 px-4">Unit Kerja / Satker</th>
+                                        <th class="py-3 px-4">No. WA</th>
+                                        <th class="py-3 px-4 text-right">Edit / Hapus</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm">
+                                    ${list.length === 0 ? `
+                                        <tr>
+                                            <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+                                                Belum ada peserta yang terdaftar di cabang ${sport.name}.
+                                            </td>
+                                        </tr>
+                                    ` : list.map((p, idx) => `
+                                        <tr class="hover:bg-slate-50/80 transition">
+                                            <td class="py-3 px-4 text-center font-bold text-slate-400">${idx + 1}</td>
+                                            <td class="py-3 px-4">
+                                                <p class="font-bold text-slate-900">${p.fullName}</p>
+                                                ${p.notes ? `<p class="text-[11px] text-slate-400">${p.notes}</p>` : ''}
+                                            </td>
+                                            <td class="py-3 px-4 font-mono text-xs text-slate-600">${p.nip}</td>
+                                            <td class="py-3 px-4">
+                                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-xs font-semibold">${p.gender}</span>
+                                                <span class="text-xs text-slate-500 ml-1">${p.role}</span>
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <p class="font-medium text-slate-800 text-xs">${p.satkerName}</p>
+                                                <p class="text-[11px] text-slate-400">${p.satkerType}</p>
+                                            </td>
+                                            <td class="py-3 px-4 text-xs text-emerald-700 font-semibold">${p.wa}</td>
+                                            <td class="py-3 px-4 text-right">
+                                                <div class="inline-flex items-center gap-1.5">
+                                                    <button onclick="openEditModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs transition" title="Edit Peserta">
+                                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                                    </button>
+                                                    <button onclick="openDeleteModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs transition" title="Hapus Peserta">
+                                                        <i class="fa-solid fa-trash-can"></i> Hapus
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setParticipantTab(sportId) {
+            activeSportFilterTab = sportId;
+            renderParticipantsView();
+        }
+
+        /* ===================================================================
+         * 8. FITUR EDIT & HAPUS PESERTA
+         * =================================================================== */
+        function openEditModal(id) {
+            const p = participants.find(x => x.id === id);
+            if (!p) return;
+
+            document.getElementById('edit-id').value = p.id;
+            document.getElementById('edit-fullname').value = p.fullName;
+            document.getElementById('edit-nip').value = p.nip;
+            document.getElementById('edit-gender').value = p.gender;
+            document.getElementById('edit-role').value = p.role;
+            document.getElementById('edit-wa').value = p.wa;
+            document.getElementById('edit-sport-id').value = p.sportId;
+            document.getElementById('edit-satker-type').value = p.satkerType;
+            document.getElementById('edit-satker-name').value = p.satkerName;
+            document.getElementById('edit-notes').value = p.notes || '';
+
+            openModal('modal-edit');
+        }
+
+        async function saveEditedParticipant(event) {
+            event.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const p = participants.find(x => x.id === id);
+            if (!p) return;
+
+            const newSportId = document.getElementById('edit-sport-id').value;
+            const sport = SPORTS_CONFIG.find(s => s.id === newSportId);
+
+            p.fullName = document.getElementById('edit-fullname').value.trim();
+            p.nip = document.getElementById('edit-nip').value.trim();
+            p.gender = document.getElementById('edit-gender').value;
+            p.role = document.getElementById('edit-role').value;
+            p.wa = document.getElementById('edit-wa').value.trim();
+            p.sportId = sport.id;
+            p.sportName = sport.name;
+            p.satkerType = document.getElementById('edit-satker-type').value;
+            p.satkerName = document.getElementById('edit-satker-name').value.trim();
+            p.notes = document.getElementById('edit-notes').value.trim();
+
+            saveParticipantsLocal();
+            closeModal('modal-edit');
+            refreshCurrentViews();
+
+            if (gasWebAppUrl) {
+                const syncRes = await sendToGoogleSheets('update', p);
+                if (syncRes.ok) {
+                    showToast(`Perubahan "${p.fullName}" berhasil disinkronkan ke Spreadsheet.`, 'success');
+                } else {
+                    showToast(`Diubah lokal, namun gagal sinkron ke Spreadsheet.`, 'warning');
+                }
+            } else {
+                showToast(`Data "${p.fullName}" berhasil diperbarui.`, 'success');
+            }
+        }
+
+        function openDeleteModal(id) {
+            const p = participants.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('delete-target-id').value = p.id;
+            document.getElementById('delete-confirm-text').innerHTML =
+                `Anda yakin ingin menghapus <strong>${p.fullName}</strong> dari cabang olahraga <strong>${p.sportName}</strong>?`;
+            openModal('modal-delete');
+        }
+
+        async function confirmDeleteParticipant() {
+            const id = document.getElementById('delete-target-id').value;
+            const idx = participants.findIndex(x => x.id === id);
+            if (idx === -1) return;
+
+            const removed = participants[idx];
+            participants.splice(idx, 1);
+            saveParticipantsLocal();
+            closeModal('modal-delete');
+            refreshCurrentViews();
+
+            if (gasWebAppUrl) {
+                const syncRes = await sendToGoogleSheets('delete', removed);
+                if (syncRes.ok) {
+                    showToast(`Peserta "${removed.fullName}" dihapus dari Spreadsheet.`, 'info');
+                } else {
+                    showToast(`Dihapus lokal, namun gagal sinkron ke Spreadsheet.`, 'warning');
+                }
+            } else {
+                showToast(`Peserta "${removed.fullName}" telah dihapus.`, 'info');
+            }
+        }
+
+        /* ===================================================================
+         * 10. PRINT DAFTAR PESERTA PER CABOR / SEMUA & EKSPOR EXCEL
+         * =================================================================== */
+        function printParticipantsList(sportFilter = activeSportFilterTab) {
+            const win = window.open('', '_blank');
+            if (!win) {
+                showToast('Izinkan pop-up browser agar halaman cetak dapat dibuka.', 'warning');
+                return;
+            }
+
+            const sportsToPrint = (!sportFilter || sportFilter === 'ALL')
+                ? SPORTS_CONFIG
+                : SPORTS_CONFIG.filter(s => s.id === sportFilter);
+
+            const sectionsHtml = sportsToPrint.map(sport => {
+                const list = participants.filter(p => p.sportId === sport.id);
+                const rows = list.length === 0
+                    ? `<tr><td colspan="6" style="text-align:center;color:#777;">Belum ada peserta terdaftar.</td></tr>`
+                    : list.map((p, i) => `
+                        <tr>
+                            <td style="text-align:center;">${i + 1}</td>
+                            <td><strong>${p.fullName}</strong>${p.notes ? `<br><small>${p.notes}</small>` : ''}</td>
+                            <td>${p.nip}</td>
+                            <td style="text-align:center;">${p.gender}</td>
+                            <td>${p.satkerName} (${p.role})</td>
+                            <td>${p.wa}</td>
+                        </tr>
+                    `).join('');
+
+                return `
+                    <div class="sport-block">
+                        <div class="sport-header">
+                            <h3>Cabang Olahraga: ${sport.name} (${list.length} Peserta)</h3>
+                            <p class="coord">
+                                <strong>Koordinator:</strong> ${sport.coordinator} &nbsp;|&nbsp;
+                                <strong>Anggota:</strong> ${sport.members.join(', ')}
+                            </p>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th style="width:35px;text-align:center;">No</th>
+                                    <th>Nama Lengkap</th>
+                                    <th>NIP / NIK</th>
+                                    <th style="width:55px;text-align:center;">L/P</th>
+                                    <th>Unit Kerja / Satker</th>
+                                    <th>No. WhatsApp</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows}</tbody>
+                        </table>
+                    </div>
+                `;
+            }).join('');
+
+            win.document.write(`
+                <html>
+                <head>
+                    <title>Daftar Peserta POR HAB Kemenag ke-81 (2027)</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 24px; color: #111; font-size: 12px; }
+                        .doc-title { text-align: center; border-bottom: 2px solid #006837; padding-bottom: 12px; margin-bottom: 20px; }
+                        .doc-title h2 { color: #006837; margin: 0 0 4px 0; font-size: 18px; }
+                        .doc-title p { margin: 0; color: #444; font-size: 12px; }
+                        .sport-block { margin-bottom: 28px; page-break-inside: avoid; }
+                        .sport-header h3 { margin: 0 0 4px 0; color: #006837; font-size: 14px; }
+                        .sport-header .coord { margin: 0 0 8px 0; font-size: 11px; color: #333; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: left; vertical-align: top; }
+                        th { background: #006837; color: #fff; font-size: 11px; }
+                        @media print {
+                            body { padding: 10px; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="doc-title">
+                        <h2>DAFTAR PESERTA PEKAN OLAHRAGA HAB KEMENAG KE-81 (2027)</h2>
+                        <p>Dicetak pada: ${new Date().toLocaleString('id-ID')} | Batas Pendaftaran: 08 Desember 2026</p>
+                    </div>
+                    ${sectionsHtml}
+                    <script>window.onload = function(){ window.print(); }<\/script>
+                </body>
+                </html>
+            `);
+            win.document.close();
+        }
+
+        function exportToExcel() {
+            try {
+                const wb = XLSX.utils.book_new();
+
+                // Sheet 1: Semua Peserta (diurutkan per Cabor)
+                const sorted = [...participants].sort((a, b) => a.sportName.localeCompare(b.sportName));
+                const allRows = sorted.map((p, idx) => {
+                    const sport = SPORTS_CONFIG.find(s => s.id === p.sportId);
+                    return {
+                        'No': idx + 1,
+                        'Kode': p.id,
+                        'Cabang Olahraga': p.sportName,
+                        'Koordinator Cabor': sport ? sport.coordinator : '-',
+                        'Nama Lengkap': p.fullName,
+                        'NIP / NIK': p.nip,
+                        'Jenis Kelamin': p.gender,
+                        'Status': p.role,
+                        'Jenis Satker': p.satkerType,
+                        'Nama Satker': p.satkerName,
+                        'No. WhatsApp': p.wa,
+                        'Keterangan': p.notes || '-',
+                        'Tanggal Daftar': p.createdAt
+                    };
+                });
+                const wsAll = XLSX.utils.json_to_sheet(allRows);
+                XLSX.utils.book_append_sheet(wb, wsAll, 'Semua_Peserta');
+
+                // Sheet terpisah untuk masing-masing Cabang Olahraga
+                SPORTS_CONFIG.forEach(sport => {
+                    const list = participants.filter(p => p.sportId === sport.id).map((p, idx) => ({
+                        'No': idx + 1,
+                        'Nama Lengkap': p.fullName,
+                        'NIP / NIK': p.nip,
+                        'L/P': p.gender,
+                        'Status': p.role,
+                        'Satker': p.satkerName,
+                        'No. WhatsApp': p.wa,
+                        'Keterangan': p.notes || '-'
+                    }));
+                    const ws = XLSX.utils.json_to_sheet(list.length ? list : [{ 'Info': 'Belum ada peserta' }]);
+                    XLSX.utils.book_append_sheet(wb, ws, sport.name.substring(0, 30));
+                });
+
+                XLSX.writeFile(wb, 'Daftar_Peserta_POR_HAB_Kemenag_81_2027.xlsx');
+                showToast('File Excel (dengan sheet per cabor) berhasil diunduh!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Gagal mengekspor Excel.', 'error');
+            }
+        }
+
+        /* ===================================================================
+         * 11. DASHBOARD PANITIA & KONEKSI GOOGLE SPREADSHEET
+         * =================================================================== */
+        function handleAdminNav() {
+            if (isAdminLoggedIn) {
+                switchView('admin');
+            } else {
+                openModal('modal-login');
+            }
+        }
+
+        function fillDemoLogin() {
+            document.getElementById('login-username').value = 'admin';
+            document.getElementById('login-password').value = 'hab81kemenag';
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('login-username').value.trim();
+            const pass = document.getElementById('login-password').value.trim();
+
+            if (user === 'admin' && pass === 'hab81kemenag') {
+                isAdminLoggedIn = true;
+                document.getElementById('nav-admin-label').textContent = 'Dashboard';
+                closeModal('modal-login');
+                switchView('admin');
+                showToast('Selamat datang di Dashboard Panitia HAB ke-81!', 'success');
+            } else {
+                showToast('Username atau password salah!', 'error');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            document.getElementById('nav-admin-label').textContent = 'Panitia';
+            switchView('home');
+            showToast('Anda telah keluar dari Panel Panitia.', 'info');
+        }
+
+        function renderAdminDashboard() {
+            document.getElementById('admin-sport-stats').innerHTML = SPORTS_CONFIG.map(s => {
+                const count = participants.filter(p => p.sportId === s.id).length;
+                return `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="${s.icon} text-kemenag"></i>
+                            <span class="text-xl font-extrabold text-slate-900">${count}</span>
+                        </div>
+                        <p class="text-xs font-bold text-slate-700 truncate">${s.name}</p>
+                        <p class="text-[10px] text-slate-400 truncate">${s.coordinator}</p>
+                    </div>
+                `;
+            }).join('');
+
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const query = document.getElementById('admin-search').value.trim().toLowerCase();
+            const sportFilter = document.getElementById('admin-filter-sport').value;
+
+            const filtered = participants.filter(p => {
+                const matchSport = sportFilter === 'ALL' || p.sportId === sportFilter;
+                const matchQuery = !query ||
+                    p.fullName.toLowerCase().includes(query) ||
+                    p.nip.toLowerCase().includes(query) ||
+                    p.satkerName.toLowerCase().includes(query) ||
+                    p.id.toLowerCase().includes(query);
+                return matchSport && matchQuery;
+            });
+
+            const tbody = document.getElementById('admin-table-body');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400">Tidak ada data peserta ditemukan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 px-4">
+                        <span class="font-mono font-bold text-kemenag text-xs block">${p.id}</span>
+                        <span class="text-[11px] text-slate-400">${p.createdAt}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <p class="font-bold text-slate-900">${p.fullName}</p>
+                        <p class="text-xs text-slate-500 font-mono">${p.nip} • ${p.gender}</p>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="px-2.5 py-1 rounded-lg bg-kemenag-light text-kemenag font-bold text-xs">${p.sportName}</span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <p class="font-semibold text-slate-800 text-xs">${p.satkerName}</p>
+                        <p class="text-[11px] text-slate-400">${p.satkerType} (${p.role})</p>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-emerald-700 font-semibold">${p.wa}</td>
+                    <td class="py-3.5 px-4 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button onclick="openEditModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                            </button>
+                            <button onclick="openDeleteModal('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs">
+                                <i class="fa-solid fa-trash-can"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openSheetsConfigModal() {
+            document.getElementById('input-gas-url').value = gasWebAppUrl;
+            document.getElementById('gas-test-result').textContent = 'Kosongkan jika menggunakan Mode Penyimpanan Lokal.';
+            document.getElementById('gas-test-result').className = 'text-xs text-slate-500 mt-1.5';
+            openModal('modal-sheets');
+        }
+
+        async function testSheetsConnection() {
+            const url = document.getElementById('input-gas-url').value.trim();
+            const resultEl = document.getElementById('gas-test-result');
+            const btn = document.getElementById('btn-test-gas');
+
+            if (!url) {
+                resultEl.textContent = 'Masukkan URL Web App Google Apps Script terlebih dahulu.';
+                resultEl.className = 'text-xs text-red-600 font-semibold mt-1.5';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menguji...';
+
+            try {
+                const sep = url.includes('?') ? '&' : '?';
+                const res = await fetch(`${url}${sep}action=ping&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json && json.status === 'ok') {
+                    resultEl.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> ${json.message} (File: <strong>${json.spreadsheetName}</strong>, Total: ${json.totalParticipants} peserta)`;
+                    resultEl.className = 'text-xs text-emerald-700 font-semibold mt-1.5';
+                } else {
+                    throw new Error(json.message || 'Respons tidak valid');
+                }
+            } catch (err) {
+                resultEl.innerHTML = `<i class="fa-solid fa-circle-exclamation mr-1"></i> Koneksi gagal. Pastikan URL benar & akses Deployment disetel ke "Siapa saja (Anyone)".`;
+                resultEl.className = 'text-xs text-red-600 font-semibold mt-1.5';
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-plug text-gold"></i> Tes Koneksi';
+            }
+        }
+
+        async function saveSheetsConfig() {
+            const url = document.getElementById('input-gas-url').value.trim();
+            gasWebAppUrl = url;
+            localStorage.setItem('hab81_ind_gas_url', url);
+            updateSyncBadges();
+            closeModal('modal-sheets');
+            if (url) {
+                showToast('URL Google Spreadsheet tersimpan! Menyinkronkan data...', 'success');
+                await syncFromGoogleSheets(false);
+            } else {
+                showToast('Beralih ke Mode Penyimpanan Lokal.', 'info');
+            }
+        }
+
+        function updateSyncBadges() {
+            const adminBadge = document.getElementById('admin-sync-indicator');
+            const heroBadge = document.getElementById('hero-sync-badge');
+            if (gasWebAppUrl) {
+                adminBadge.className = 'px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center gap-1.5';
+                adminBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Terhubung Google Sheets';
+                heroBadge.textContent = 'Terhubung Google Sheets';
+            } else {
+                adminBadge.className = 'px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold flex items-center gap-1.5';
+                adminBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Mode Demo Lokal';
+                heroBadge.textContent = 'Siap Google Sheets';
+            }
+        }
+
+        async function sendToGoogleSheets(action, itemData) {
+            if (!gasWebAppUrl) return { ok: false, message: 'URL belum diatur' };
+            try {
+                const res = await fetch(gasWebAppUrl, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, data: itemData })
+                });
+                const json = await res.json();
+                if (json && (json.status === 'success' || json.status === 'ok')) {
+                    return { ok: true, data: json };
+                }
+                return { ok: false, message: (json && json.message) ? json.message : 'Respons gagal' };
+            } catch (err) {
+                console.error('Gagal sinkron ke Google Sheets:', err);
+                return { ok: false, message: err.message };
+            }
+        }
+
+        async function syncFromGoogleSheets(silent = false) {
+            if (!gasWebAppUrl) {
+                if (!silent) {
+                    showToast('Hubungkan URL Google Apps Script terlebih dahulu.', 'warning');
+                    openSheetsConfigModal();
+                }
+                return;
+            }
+            if (!silent) showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
+            try {
+                const sep = gasWebAppUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${gasWebAppUrl}${sep}action=list&t=${Date.now()}`, {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                const json = await res.json();
+                if (json && json.status === 'ok' && Array.isArray(json.data)) {
+                    participants = json.data;
+                    saveParticipantsLocal();
+                    refreshCurrentViews();
+                    if (!silent) showToast(`Berhasil memuat ${participants.length} peserta dari Spreadsheet!`, 'success');
+                }
+            } catch (err) {
+                if (!silent) showToast('Gagal mengambil data. Pastikan Web App berstatus "Siapa saja (Anyone)".', 'error');
+            }
+        }
+
+        async function sendToGoogleSheets(action, itemData) {
+            if (!gasWebAppUrl) return;
+            try {
+                await fetch(gasWebAppUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, data: itemData })
+                });
+            } catch (err) {
+                console.error('Gagal sinkron ke Google Sheets:', err);
+                showToast('Tersimpan lokal, namun gagal sinkron ke Spreadsheet.', 'warning');
+            }
+        }
+
+        async function syncFromGoogleSheets() {
+            if (!gasWebAppUrl) {
+                showToast('Hubungkan URL Google Apps Script terlebih dahulu.', 'warning');
+                openSheetsConfigModal();
+                return;
+            }
+            showToast('Menyinkronkan data dari Google Spreadsheet...', 'info');
+            try {
+                const res = await fetch(gasWebAppUrl);
+                const json = await res.json();
+                if (json && json.status === 'ok' && Array.isArray(json.data)) {
+                    participants = json.data;
+                    saveParticipantsLocal();
+                    refreshCurrentViews();
+                    showToast(`Berhasil memuat ${participants.length} peserta dari Spreadsheet!`, 'success');
+                }
+            } catch (err) {
+                showToast('Gagal mengambil data. Pastikan Web App berstatus "Siapa saja (Anyone)".', 'error');
+            }
+        }
+
+        function copyGasScript() {
+            const textarea = document.getElementById('gas-script-code');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Kode Google Apps Script berhasil disalin!', 'success');
+            } catch (err) {
+                showToast('Silakan salin manual (Ctrl+C).', 'warning');
+            }
+        }
+    </script>
+</body>
+</html>
